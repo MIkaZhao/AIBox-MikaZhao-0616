@@ -239,7 +239,7 @@ body {
 .dialog-window {
   position: fixed;
   width: 400px;
-  height: 560px;
+  height: 588px;
   min-width: 360px;
   min-height: 360px;
   max-width: 600px;
@@ -349,7 +349,7 @@ body {
 .title-bar-left {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 12px;
 }
 
 .title-bar-right {
@@ -525,7 +525,7 @@ body {
 .message-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 12px;
   margin-top: 6px;
   opacity: 0;
   transition: opacity 0.2s;
@@ -600,6 +600,12 @@ body {
 
 .msg-more-dropdown.visible {
   display: block;
+}
+
+/* When dropdown flips to below the button */
+.msg-more-dropdown.flip-down {
+  bottom: auto;
+  top: calc(100% + 6px);
 }
 
 .msg-more-item {
@@ -789,7 +795,7 @@ body {
 /* Scroll to bottom button */
 .scroll-to-bottom {
   position: absolute;
-  bottom: 140px;
+  bottom: 168px;
   left: 50%;
   transform: translateX(-50%);
   width: 32px;
@@ -822,6 +828,33 @@ body {
 .input-area {
   flex-shrink: 0;
   padding: 12px 16px 16px;
+  min-height: 132px;
+  max-height: 300px;
+  height: 132px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.input-resize-handle {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 12px;
+  cursor: ns-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.input-resize-handle::before {
+  content: '';
+  width: 32px;
+  height: 3px;
+  background: transparent;
+  border-radius: 2px;
 }
 
 .input-container {
@@ -831,6 +864,10 @@ body {
   padding: 12px 16px;
   box-shadow: 0 2px 12px rgba(174, 180, 193, 0.12);
   transition: box-shadow 0.2s;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: visible;
 }
 
 .input-container:focus-within {
@@ -846,9 +883,12 @@ body {
   color: #2a2b2e;
   resize: none;
   min-height: 20px;
-  max-height: 120px;
+  max-height: none;
   line-height: 1.5;
   overflow-y: auto;
+  flex: 1;
+  scrollbar-width: thin;
+  scrollbar-color: #e4e7f3 transparent;
 }
 
 .input-textarea::-webkit-scrollbar {
@@ -860,8 +900,16 @@ body {
 }
 
 .input-textarea::-webkit-scrollbar-thumb {
-  background: #e4e7f3;
+  background: transparent;
   border-radius: 10px;
+}
+
+.input-textarea:hover::-webkit-scrollbar-thumb {
+  background: #e4e7f3;
+}
+
+.input-textarea::-webkit-scrollbar-thumb:hover {
+  background: #d6d6d9;
 }
 
 .input-textarea::placeholder {
@@ -903,25 +951,40 @@ body {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 6px 4px;
+  height: 28px;
+  padding: 0 8px;
   border-radius: 8px;
   cursor: pointer;
   font-size: 14px;
   color: #2a2b2e;
-  transition: background 0.2s;
+  transition: color 0.2s;
   white-space: nowrap;
+  position: relative;
+  isolation: isolate;
 }
 
-.skill-btn:hover {
+.skill-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0 -2px;
+  border-radius: 8px;
+  background: transparent;
+  border: 0.5px solid transparent;
+  transition: background 0.2s, border-color 0.2s;
+  z-index: -1;
+}
+
+.skill-btn:hover::before {
   background: rgba(155, 165, 175, 0.12);
 }
 
 .skill-btn.active {
-  background: rgba(26, 117, 255, 0.09);
-  border: 0.5px solid #1a75ff;
   color: #1a75ff;
-  height: 28px;
-  padding: 0 8px;
+}
+
+.skill-btn.active::before {
+  background: rgba(26, 117, 255, 0.09);
+  border-color: #1a75ff;
 }
 
 .skill-btn img {
@@ -961,7 +1024,7 @@ body {
   border-radius: 12px;
   padding: 4px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  z-index: 100;
+  z-index: 10001;
   display: none;
   white-space: nowrap;
 }
@@ -1065,7 +1128,7 @@ body {
   border-radius: 16px;
   padding: 6px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  z-index: 100;
+  z-index: 10001;
   display: none;
 }
 
@@ -1152,6 +1215,35 @@ body {
 
 .title-bar-icon:hover .tooltip {
   opacity: 1;
+}
+
+/* ========== Toast ========== */
+.toast {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(42, 43, 46, 0.92);
+  border-radius: 12px;
+  padding: 15.5px 16px;
+  z-index: 20000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.toast.visible {
+  opacity: 1;
+}
+
+.toast-text {
+  font-family: "PingFang SC", -apple-system, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #ffffff;
+  line-height: 17px;
+  text-align: center;
+  white-space: nowrap;
 }
 
 /* ========== More Dropdown ========== */
@@ -1362,7 +1454,8 @@ body {
   </div>
 
   <!-- Input Area -->
-  <div class="input-area">
+  <div class="input-area" id="inputArea">
+    <div class="input-resize-handle" id="inputResizeHandle"></div>
     <div class="input-container">
       <textarea class="input-textarea" id="inputTextarea" placeholder="和子曰说点什么" rows="1" maxlength="5000"></textarea>
       <div class="char-counter" id="charCounter">0/5000</div>
@@ -1424,6 +1517,11 @@ body {
       </div>
     </div>
   </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <div class="toast-text" id="toastText"></div>
+  </div>
 </div>
 
 <script>
@@ -1468,7 +1566,7 @@ body {
     // Position dialog at bottom of screen, 24px from bottom
     const winW = window.innerWidth;
     const winH = window.innerHeight;
-    const dlgH = 560;
+    const dlgH = 588;
     const dlgW = 400;
     let dlgTop = winH - dlgH - 24;
     const ballRect = floatingBall.getBoundingClientRect();
@@ -2016,11 +2114,29 @@ body {
 
   // ========== Text Input ==========
   inputTextarea.addEventListener('input', () => {
-    // Auto-resize textarea
-    inputTextarea.style.height = 'auto';
-    inputTextarea.style.height = Math.min(inputTextarea.scrollHeight, 120) + 'px';
-
     const len = inputTextarea.value.length;
+
+    // 自动调整输入区域高度以适应内容
+    // 计算内容需要的高度
+    inputTextarea.style.height = 'auto';
+    const scrollH = inputTextarea.scrollHeight;
+    inputTextarea.style.height = '';
+
+    // 计算输入区域需要的总高度（内容 + padding + 工具栏等）
+    const toolbarH = 40; // 工具栏大概高度
+    const paddingH = 24; // padding
+    const neededH = scrollH + toolbarH + paddingH + 12; // 12px是拖拽手柄区域
+
+    // 如果需要的高度在范围内，自动调整
+    const minH = 132;
+    const maxH = 300;
+    const currentH = inputArea.offsetHeight;
+
+    if (neededH > currentH && neededH <= maxH) {
+      inputArea.style.height = neededH + 'px';
+    } else if (neededH < minH) {
+      inputArea.style.height = minH + 'px';
+    }
 
     // Update send button
     if (len > 0) {
@@ -2040,6 +2156,46 @@ body {
       }
     } else {
       charCounter.classList.remove('visible');
+    }
+  });
+
+  // ========== Resize Input Area ==========
+  const inputArea = document.getElementById('inputArea');
+  const inputResizeHandle = document.getElementById('inputResizeHandle');
+  let isResizingInput = false;
+  let inputResizeStartY = 0;
+  let inputResizeStartH = 0;
+
+  inputResizeHandle.addEventListener('mousedown', (e) => {
+    isResizingInput = true;
+    inputResizeStartY = e.clientY;
+    inputResizeStartH = inputArea.offsetHeight;
+    document.body.style.cursor = 'ns-resize';
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+    e.stopPropagation();
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (!isResizingInput) return;
+
+    const dy = inputResizeStartY - e.clientY; // 向上拖动为正值
+    let newH = inputResizeStartH + dy;
+
+    // 限制在最小和最大高度之间
+    const minH = 132;
+    const maxH = 300;
+    if (newH < minH) newH = minH;
+    if (newH > maxH) newH = maxH;
+
+    inputArea.style.height = newH + 'px';
+  });
+
+  document.addEventListener('mouseup', () => {
+    if (isResizingInput) {
+      isResizingInput = false;
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
     }
   });
 
@@ -2150,18 +2306,60 @@ body {
     });
   }
 
-  // ========== Copy action for message ==========
+  // ========== Toast Function ==========
+  const toast = document.getElementById('toast');
+  const toastText = document.getElementById('toastText');
+  let toastTimer = null;
+
+  function showToast(message) {
+    toastText.textContent = message;
+    toast.classList.add('visible');
+
+    // Clear existing timer
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+    }
+
+    // Hide after 1.5 seconds
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('visible');
+    }, 1500);
+  }
+
+  // ========== Copy and Favorite actions for message ==========
   document.addEventListener('click', (e) => {
-    const copyBtn = e.target.closest('.message-action-btn');
-    if (copyBtn && copyBtn.querySelector('img[alt="复制"]')) {
-      const msgBubble = copyBtn.closest('.chat-message').querySelector('.message-bubble');
+    const actionBtn = e.target.closest('.message-action-btn');
+    if (!actionBtn) return;
+
+    // Handle copy action
+    const copyImg = actionBtn.querySelector('img[alt="复制"]');
+    if (copyImg) {
+      const msgBubble = actionBtn.closest('.chat-message').querySelector('.message-bubble');
       if (msgBubble) {
         navigator.clipboard.writeText(msgBubble.textContent).then(() => {
-          // Brief visual feedback
-          copyBtn.style.background = 'rgba(26, 117, 255, 0.12)';
-          setTimeout(() => { copyBtn.style.background = ''; }, 500);
+          showToast('已复制');
         });
       }
+      return;
+    }
+
+    // Handle favorite action
+    const favoriteImg = actionBtn.querySelector('img[alt="收藏"], img[alt="已收藏"]');
+    if (favoriteImg) {
+      const tooltip = actionBtn.querySelector('.tooltip');
+      // Toggle favorite state based on alt attribute
+      if (favoriteImg.alt === '收藏') {
+        favoriteImg.src = 'icon/对话-已收藏.svg';
+        favoriteImg.alt = '已收藏';
+        if (tooltip) tooltip.textContent = '已收藏';
+        showToast('已收藏');
+      } else {
+        favoriteImg.src = 'icon/对话-收藏.svg';
+        favoriteImg.alt = '收藏';
+        if (tooltip) tooltip.textContent = '收藏';
+        showToast('已取消收藏');
+      }
+      return;
     }
   });
 
@@ -2176,6 +2374,28 @@ body {
         if (d !== dropdown) d.classList.remove('visible');
       });
       dropdown.classList.toggle('visible');
+
+      // Check if dropdown needs to flip down
+      if (dropdown.classList.contains('visible')) {
+        // Reset flip state first
+        dropdown.classList.remove('flip-down');
+
+        // Wait for layout to update
+        requestAnimationFrame(() => {
+          const dialogRect = dialogWindow.getBoundingClientRect();
+          const dropdownRect = dropdown.getBoundingClientRect();
+          const minGap = 8; // minimum space needed at dialog top
+
+          // Check if dropdown would overflow the dialog window's top
+          const spaceAbove = dropdownRect.top - dialogRect.top;
+
+          // If dropdown extends above dialog window, flip to show below
+          if (spaceAbove < minGap) {
+            dropdown.classList.add('flip-down');
+          }
+        });
+      }
+
       // Hide tooltip when dropdown is visible
       const tooltip = moreBtn.querySelector('.tooltip');
       if (dropdown.classList.contains('visible') && tooltip) {
